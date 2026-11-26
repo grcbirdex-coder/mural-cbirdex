@@ -1,18 +1,15 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Mural CBirdex Express</title>
 
 <style>
-
-/* =========================================
-   CONFIGURAÇÃO DA TELA
-========================================= */
+* {
+    box-sizing: border-box;
+}
 
 html, body {
     margin: 0;
@@ -31,439 +28,189 @@ html, body {
     background: #000;
     opacity: 0;
     transition: opacity 1s ease-in-out;
+    visibility: hidden;
 }
 
 .media.ativo {
     opacity: 1;
+    visibility: visible;
 }
 
-/* VÍDEOS PREENCHENDO TODA A TELA */
 video.media {
-    object-fit: cover;
-}
-
-/* FOTOS SEM CORTAR O CONTEÚDO */
-img.media {
     object-fit: contain;
 }
 
+img.media {
+    object-fit: contain;
+}
 </style>
 </head>
 
 <body>
 
-<!-- =========================================
-     1. VÍDEO DE ABERTURA
-========================================= -->
-
-<video
-    id="videoEntrada"
-    class="media ativo"
-    autoplay
-    muted
-    playsinline
-    preload="auto">
-
-    <source
-        src="entrega%20que%20move%20resultados.mp4"
-        type="video/mp4">
-
+<!-- 1. VÍDEO DE ABERTURA -->
+<video id="videoEntrada" class="media"
+       autoplay muted playsinline preload="auto">
+    <source src="entrega%20que%20move%20resultados.mp4"
+            type="video/mp4">
 </video>
 
-
-<!-- =========================================
-     2. VÍDEO COMERCIAL
-========================================= -->
-
-<video
-    id="videoComercial"
-    class="media"
-    muted
-    playsinline
-    preload="auto">
-
-    <source
-        src="video%20comercial.mp4"
-        type="video/mp4">
-
+<!-- 2. VÍDEO COMERCIAL -->
+<video id="videoComercial" class="media"
+       muted playsinline preload="auto">
+    <source src="video%20comercial.mp4"
+            type="video/mp4">
 </video>
 
+<!-- 3. TREINAMENTO DA BRIGADA -->
+<img id="imagemBrigada" class="media"
+     src="treinamento-brigada-incendio.jpeg"
+     alt="Treinamento de Brigada de Incêndio">
 
-<!-- =========================================
-     3. CAMPANHA NOVEMBRO AZUL
-========================================= -->
+<!-- 4. MOBILIZAÇÃO SEST SENAT -->
+<img id="imagemSestSenat" class="media"
+     src="ChatGPT%20Image%203%20de%20ago.%20de%202026,%2014_44_24.png"
+     alt="Mobilização Nacional SEST SENAT">
 
-<img
-    id="imagemNovembro"
-    class="media"
-    src="novembro-azul-2026.png"
-    alt="Campanha Novembro Azul CBirdex">
-
-
-<!-- =========================================
-     4. TREINAMENTO DA BRIGADA
-========================================= -->
-
-<img
-    id="imagemBrigada"
-    class="media"
-    src="treinamento-brigada-incendio.jpeg"
-    alt="Treinamento de Brigada de Incêndio">
-
-
-<!-- =========================================
-     5. MOBILIZAÇÃO SEST SENAT
-========================================= -->
-
-<img
-    id="imagemSestSenat"
-    class="media"
-    src="ChatGPT%20Image%203%20de%20ago.%20de%202026,%2014_44_24.png"
-    alt="Mobilização Nacional SEST SENAT">
-
-
-<!-- =========================================
-     6. NOVO VÍDEO DA LOGO
-     ENCERRAMENTO DO CICLO
-========================================= -->
-
-<video
-    id="videoLogo"
-    class="media"
-    muted
-    playsinline
-    preload="auto">
-
-    <source
-        src="Video_logo_nova_cbirdex.mp4"
-        type="video/mp4">
-
+<!-- 5. NOVO VÍDEO DA LOGO -->
+<video id="videoLogo" class="media"
+       muted playsinline preload="auto">
+    <source src="Video_logo_nova_cbirdex.mp4"
+            type="video/mp4">
 </video>
-
 
 <script>
 
-/* =========================================
-   CONFIGURAÇÕES
-========================================= */
-
-// Tempo de cada foto: 18 segundos
+/* CONFIGURAÇÕES */
 const tempoImagem = 18000;
 
-// Período do Novembro Azul
-const inicioNovembro =
-    new Date("2026-11-01T00:00:00");
-
-const fimNovembro =
-    new Date("2026-11-30T23:59:59.999");
-
-
-/* =========================================
-   ELEMENTOS DO MURAL
-========================================= */
-
-const videoEntrada =
-    document.getElementById("videoEntrada");
-
-const videoComercial =
-    document.getElementById("videoComercial");
-
-const imagemNovembro =
-    document.getElementById("imagemNovembro");
-
-const imagemBrigada =
-    document.getElementById("imagemBrigada");
-
-const imagemSestSenat =
-    document.getElementById("imagemSestSenat");
-
-const videoLogo =
-    document.getElementById("videoLogo");
-
-
-/* =========================================
-   CONTROLES
-========================================= */
+const videoEntrada = document.getElementById("videoEntrada");
+const videoComercial = document.getElementById("videoComercial");
+const imagemBrigada = document.getElementById("imagemBrigada");
+const imagemSestSenat = document.getElementById("imagemSestSenat");
+const videoLogo = document.getElementById("videoLogo");
 
 let temporizador = null;
-
 let etapaAtual = 0;
-
 let transicaoEmAndamento = false;
 
-
-/* =========================================
-   VERIFICAR NOVEMBRO AZUL
-========================================= */
-
-function novembroAzulAtivo() {
-
-    const agora = new Date();
-
-    return (
-        agora >= inicioNovembro &&
-        agora <= fimNovembro
-    );
-
-}
-
-
-/* =========================================
-   CANCELAR TEMPORIZADOR
-========================================= */
-
-function cancelarTemporizador() {
-
-    if (temporizador !== null) {
-
-        clearTimeout(temporizador);
-
-        temporizador = null;
-
-    }
-
-}
-
-
-/* =========================================
-   ESCONDER TODOS OS CONTEÚDOS
-========================================= */
-
+/* ESCONDER TODOS OS CONTEÚDOS */
 function esconderTudo() {
 
-    cancelarTemporizador();
+    if (temporizador !== null) {
+        clearTimeout(temporizador);
+        temporizador = null;
+    }
 
     document.querySelectorAll(".media").forEach(function(item) {
-
         item.classList.remove("ativo");
 
         if (item.tagName === "VIDEO") {
-
             item.pause();
-
         }
-
     });
-
-    transicaoEmAndamento = false;
-
 }
 
-
-/* =========================================
-   MOSTRAR IMAGEM
-========================================= */
-
+/* EXIBIR FOTO */
 function mostrarImagem(imagem, etapa) {
 
     esconderTudo();
 
     etapaAtual = etapa;
+    transicaoEmAndamento = false;
 
     imagem.classList.add("ativo");
 
     temporizador = setTimeout(function() {
-
         avancar();
-
     }, tempoImagem);
-
 }
 
-
-/* =========================================
-   MOSTRAR VÍDEO
-========================================= */
-
+/* EXIBIR VÍDEO */
 function mostrarVideo(video, etapa) {
 
     esconderTudo();
 
     etapaAtual = etapa;
+    transicaoEmAndamento = false;
 
     video.classList.add("ativo");
-
     video.currentTime = 0;
 
-    const tentativa = video.play();
+    const reproducao = video.play();
 
-    if (
-        tentativa &&
-        typeof tentativa.catch === "function"
-    ) {
-
-        tentativa.catch(function() {
-
-            if (etapaAtual === etapa) {
-
-                avancar();
-
-            }
-
+    if (reproducao && typeof reproducao.catch === "function") {
+        reproducao.catch(function(erro) {
+            console.error("Não foi possível iniciar o vídeo:", erro);
         });
-
     }
-
 }
 
-
-/* =========================================
-   SEQUÊNCIA DO MURAL
-========================================= */
-
+/* SEQUÊNCIA DO MURAL */
 function avancar() {
 
     if (transicaoEmAndamento) {
-
         return;
-
     }
 
     transicaoEmAndamento = true;
 
     switch (etapaAtual) {
 
-
-        // 1. ENTRADA -> COMERCIAL
-
         case 0:
-
+            // Entrada -> Comercial
             mostrarVideo(videoComercial, 1);
-
             break;
-
-
-        // 2. COMERCIAL -> NOVEMBRO AZUL
-        // OU BRIGADA APÓS NOVEMBRO
 
         case 1:
-
-            if (novembroAzulAtivo()) {
-
-                mostrarImagem(imagemNovembro, 2);
-
-            } else {
-
-                mostrarImagem(imagemBrigada, 3);
-
-            }
-
+            // Comercial -> Brigada
+            mostrarImagem(imagemBrigada, 2);
             break;
-
-
-        // 3. NOVEMBRO AZUL -> BRIGADA
 
         case 2:
-
-            mostrarImagem(imagemBrigada, 3);
-
+            // Brigada -> SEST SENAT
+            mostrarImagem(imagemSestSenat, 3);
             break;
-
-
-        // 4. BRIGADA -> SEST SENAT
 
         case 3:
-
-            mostrarImagem(imagemSestSenat, 4);
-
+            // SEST SENAT -> Nova logo
+            mostrarVideo(videoLogo, 4);
             break;
-
-
-        // 5. SEST SENAT -> NOVA LOGO
 
         case 4:
-
-            mostrarVideo(videoLogo, 5);
-
-            break;
-
-
-        // 6. LOGO -> REINICIAR CICLO
-
-        case 5:
-
         default:
-
+            // Logo -> Reiniciar ciclo
             mostrarVideo(videoEntrada, 0);
-
             break;
-
     }
-
 }
 
-
-/* =========================================
-   FINAL DOS VÍDEOS
-========================================= */
-
+/* FINAL DOS VÍDEOS */
 [videoEntrada, videoComercial, videoLogo].forEach(function(video) {
 
     video.addEventListener("ended", function() {
-
         avancar();
-
     });
 
     video.addEventListener("error", function() {
-
         if (video.classList.contains("ativo")) {
-
             avancar();
-
         }
-
     });
-
 });
 
-
-/* =========================================
-   ERRO NO CARREGAMENTO DAS IMAGENS
-========================================= */
-
-[
-    imagemNovembro,
-    imagemBrigada,
-    imagemSestSenat
-].forEach(function(imagem) {
+/* ERRO NAS FOTOS */
+[imagemBrigada, imagemSestSenat].forEach(function(imagem) {
 
     imagem.addEventListener("error", function() {
-
         if (imagem.classList.contains("ativo")) {
-
             avancar();
-
         }
-
     });
-
 });
 
-
-/* =========================================
-   INICIAR MURAL
-========================================= */
-
+/* INICIAR MURAL */
 mostrarVideo(videoEntrada, 0);
-
-
-/* =========================================
-   VERIFICAÇÃO AUTOMÁTICA DA CAMPANHA
-========================================= */
-
-setInterval(function() {
-
-    if (
-        !novembroAzulAtivo() &&
-        etapaAtual === 2
-    ) {
-
-        mostrarImagem(imagemBrigada, 3);
-
-    }
-
-}, 10000);
 
 </script>
 
