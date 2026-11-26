@@ -1,12 +1,19 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mural CBirdex</title>
+
+<title>Mural CBirdex Express</title>
 
 <style>
+
+/* =========================================
+   CONFIGURAÇÃO DA TELA
+========================================= */
+
 html, body {
     margin: 0;
     padding: 0;
@@ -21,7 +28,6 @@ html, body {
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
     background: #000;
     opacity: 0;
     transition: opacity 1s ease-in-out;
@@ -30,173 +36,435 @@ html, body {
 .media.ativo {
     opacity: 1;
 }
+
+/* VÍDEOS PREENCHENDO TODA A TELA */
+video.media {
+    object-fit: cover;
+}
+
+/* FOTOS SEM CORTAR O CONTEÚDO */
+img.media {
+    object-fit: contain;
+}
+
 </style>
 </head>
 
 <body>
 
-<!-- 1. VÍDEO DE ABERTURA -->
-<video id="videoEntrada" class="media ativo"
-       muted playsinline preload="auto">
-    <source src="entrega%20que%20move%20resultados.mp4"
-            type="video/mp4">
+<!-- =========================================
+     1. VÍDEO DE ABERTURA
+========================================= -->
+
+<video
+    id="videoEntrada"
+    class="media ativo"
+    autoplay
+    muted
+    playsinline
+    preload="auto">
+
+    <source
+        src="entrega%20que%20move%20resultados.mp4"
+        type="video/mp4">
+
 </video>
 
-<!-- 2. VÍDEO COMERCIAL -->
-<video id="videoComercial" class="media"
-       muted playsinline preload="auto">
-    <source src="video%20comercial.mp4" type="video/mp4">
+
+<!-- =========================================
+     2. VÍDEO COMERCIAL
+========================================= -->
+
+<video
+    id="videoComercial"
+    class="media"
+    muted
+    playsinline
+    preload="auto">
+
+    <source
+        src="video%20comercial.mp4"
+        type="video/mp4">
+
 </video>
 
-<!-- 3. FOTO OUTUBRO ROSA -->
-<img id="imagemOutubro" class="media"
-     src="evento%20outubro%20rosa.jpeg"
-     alt="Outubro Rosa CBirdex">
 
-<!-- 4. TREINAMENTO DA BRIGADA -->
-<img id="imagemBrigada" class="media"
-     src="treinamento-brigada-incendio.jpeg"
-     alt="Treinamento de Brigada de Incêndio">
+<!-- =========================================
+     3. CAMPANHA NOVEMBRO AZUL
+========================================= -->
 
-<!-- 5. MOBILIZAÇÃO SEST SENAT -->
-<img id="imagemSestSenat" class="media"
-     src="ChatGPT%20Image%203%20de%20ago.%20de%202026,%2014_44_24.png"
-     alt="Mobilização Nacional SEST SENAT">
+<img
+    id="imagemNovembro"
+    class="media"
+    src="novembro-azul-2026.png"
+    alt="Campanha Novembro Azul CBirdex">
 
-<!-- 6. VÍDEO DA LOGO: FECHAMENTO -->
-<video id="videoLogo" class="media"
-       muted playsinline preload="auto">
-    <source src="video%20logo.mp4" type="video/mp4">
+
+<!-- =========================================
+     4. TREINAMENTO DA BRIGADA
+========================================= -->
+
+<img
+    id="imagemBrigada"
+    class="media"
+    src="treinamento-brigada-incendio.jpeg"
+    alt="Treinamento de Brigada de Incêndio">
+
+
+<!-- =========================================
+     5. MOBILIZAÇÃO SEST SENAT
+========================================= -->
+
+<img
+    id="imagemSestSenat"
+    class="media"
+    src="ChatGPT%20Image%203%20de%20ago.%20de%202026,%2014_44_24.png"
+    alt="Mobilização Nacional SEST SENAT">
+
+
+<!-- =========================================
+     6. NOVO VÍDEO DA LOGO
+     ENCERRAMENTO DO CICLO
+========================================= -->
+
+<video
+    id="videoLogo"
+    class="media"
+    muted
+    playsinline
+    preload="auto">
+
+    <source
+        src="Video_logo_nova_cbirdex.mp4"
+        type="video/mp4">
+
 </video>
+
 
 <script>
-/* CONFIGURAÇÃO */
+
+/* =========================================
+   CONFIGURAÇÕES
+========================================= */
+
+// Tempo de cada foto: 18 segundos
 const tempoImagem = 18000;
 
-/* PERÍODO DA CAMPANHA */
-const inicioOutubro = new Date("2026-10-01T00:00:00");
-const fimOutubro = new Date("2026-10-31T23:59:59.999");
+// Período do Novembro Azul
+const inicioNovembro =
+    new Date("2026-11-01T00:00:00");
 
-const videoEntrada = document.getElementById("videoEntrada");
-const videoComercial = document.getElementById("videoComercial");
-const imagemOutubro = document.getElementById("imagemOutubro");
-const imagemBrigada = document.getElementById("imagemBrigada");
-const imagemSestSenat = document.getElementById("imagemSestSenat");
-const videoLogo = document.getElementById("videoLogo");
+const fimNovembro =
+    new Date("2026-11-30T23:59:59.999");
+
+
+/* =========================================
+   ELEMENTOS DO MURAL
+========================================= */
+
+const videoEntrada =
+    document.getElementById("videoEntrada");
+
+const videoComercial =
+    document.getElementById("videoComercial");
+
+const imagemNovembro =
+    document.getElementById("imagemNovembro");
+
+const imagemBrigada =
+    document.getElementById("imagemBrigada");
+
+const imagemSestSenat =
+    document.getElementById("imagemSestSenat");
+
+const videoLogo =
+    document.getElementById("videoLogo");
+
+
+/* =========================================
+   CONTROLES
+========================================= */
 
 let temporizador = null;
+
 let etapaAtual = 0;
 
-function outubroRosaAtivo() {
+let transicaoEmAndamento = false;
+
+
+/* =========================================
+   VERIFICAR NOVEMBRO AZUL
+========================================= */
+
+function novembroAzulAtivo() {
+
     const agora = new Date();
-    return agora >= inicioOutubro && agora <= fimOutubro;
+
+    return (
+        agora >= inicioNovembro &&
+        agora <= fimNovembro
+    );
+
 }
+
+
+/* =========================================
+   CANCELAR TEMPORIZADOR
+========================================= */
 
 function cancelarTemporizador() {
+
     if (temporizador !== null) {
+
         clearTimeout(temporizador);
+
         temporizador = null;
+
     }
+
 }
 
+
+/* =========================================
+   ESCONDER TODOS OS CONTEÚDOS
+========================================= */
+
 function esconderTudo() {
+
     cancelarTemporizador();
 
     document.querySelectorAll(".media").forEach(function(item) {
+
         item.classList.remove("ativo");
 
         if (item.tagName === "VIDEO") {
+
             item.pause();
+
         }
+
     });
+
+    transicaoEmAndamento = false;
+
 }
 
-function mostrarImagem(imagem, proximaEtapa) {
+
+/* =========================================
+   MOSTRAR IMAGEM
+========================================= */
+
+function mostrarImagem(imagem, etapa) {
+
     esconderTudo();
-    etapaAtual = proximaEtapa;
+
+    etapaAtual = etapa;
+
     imagem.classList.add("ativo");
 
     temporizador = setTimeout(function() {
+
         avancar();
+
     }, tempoImagem);
+
 }
 
-function mostrarVideo(video, proximaEtapa) {
+
+/* =========================================
+   MOSTRAR VÍDEO
+========================================= */
+
+function mostrarVideo(video, etapa) {
+
     esconderTudo();
-    etapaAtual = proximaEtapa;
+
+    etapaAtual = etapa;
+
     video.classList.add("ativo");
+
     video.currentTime = 0;
 
     const tentativa = video.play();
 
-    if (tentativa && typeof tentativa.catch === "function") {
+    if (
+        tentativa &&
+        typeof tentativa.catch === "function"
+    ) {
+
         tentativa.catch(function() {
-            // Se o navegador bloquear a reprodução, avança
-            // para evitar que o mural fique parado.
-            if (etapaAtual === proximaEtapa) {
+
+            if (etapaAtual === etapa) {
+
                 avancar();
+
             }
+
         });
+
     }
+
 }
+
+
+/* =========================================
+   SEQUÊNCIA DO MURAL
+========================================= */
 
 function avancar() {
+
+    if (transicaoEmAndamento) {
+
+        return;
+
+    }
+
+    transicaoEmAndamento = true;
+
     switch (etapaAtual) {
+
+
+        // 1. ENTRADA -> COMERCIAL
+
         case 0:
+
             mostrarVideo(videoComercial, 1);
+
             break;
+
+
+        // 2. COMERCIAL -> NOVEMBRO AZUL
+        // OU BRIGADA APÓS NOVEMBRO
 
         case 1:
-            if (outubroRosaAtivo()) {
-                mostrarImagem(imagemOutubro, 2);
+
+            if (novembroAzulAtivo()) {
+
+                mostrarImagem(imagemNovembro, 2);
+
             } else {
+
                 mostrarImagem(imagemBrigada, 3);
+
             }
+
             break;
+
+
+        // 3. NOVEMBRO AZUL -> BRIGADA
 
         case 2:
+
             mostrarImagem(imagemBrigada, 3);
+
             break;
+
+
+        // 4. BRIGADA -> SEST SENAT
 
         case 3:
+
             mostrarImagem(imagemSestSenat, 4);
+
             break;
+
+
+        // 5. SEST SENAT -> NOVA LOGO
 
         case 4:
+
             mostrarVideo(videoLogo, 5);
+
             break;
+
+
+        // 6. LOGO -> REINICIAR CICLO
 
         case 5:
+
         default:
+
             mostrarVideo(videoEntrada, 0);
+
             break;
+
     }
+
 }
 
-/* AVANÇO NORMAL DOS VÍDEOS */
+
+/* =========================================
+   FINAL DOS VÍDEOS
+========================================= */
+
 [videoEntrada, videoComercial, videoLogo].forEach(function(video) {
+
     video.addEventListener("ended", function() {
-        if (document.visibilityState === "visible") {
-            avancar();
-        }
+
+        avancar();
+
     });
 
     video.addEventListener("error", function() {
+
         if (video.classList.contains("ativo")) {
+
             avancar();
+
         }
+
     });
+
 });
 
-/* INICIAR O MURAL */
+
+/* =========================================
+   ERRO NO CARREGAMENTO DAS IMAGENS
+========================================= */
+
+[
+    imagemNovembro,
+    imagemBrigada,
+    imagemSestSenat
+].forEach(function(imagem) {
+
+    imagem.addEventListener("error", function() {
+
+        if (imagem.classList.contains("ativo")) {
+
+            avancar();
+
+        }
+
+    });
+
+});
+
+
+/* =========================================
+   INICIAR MURAL
+========================================= */
+
 mostrarVideo(videoEntrada, 0);
 
-/* Atualizar a sequência se a campanha entrar ou sair do período. */
+
+/* =========================================
+   VERIFICAÇÃO AUTOMÁTICA DA CAMPANHA
+========================================= */
+
 setInterval(function() {
-    if (!outubroRosaAtivo() && etapaAtual === 2) {
+
+    if (
+        !novembroAzulAtivo() &&
+        etapaAtual === 2
+    ) {
+
         mostrarImagem(imagemBrigada, 3);
+
     }
+
 }, 10000);
+
 </script>
 
 </body>
